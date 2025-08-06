@@ -1,0 +1,379 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Touch Soccer Script by xxxomer12345678🇹🇷 v0.0.1",
+    LoadingTitle = "xxxHub",
+    LoadingSubtitle = "Touch Soccer Script",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "xxxHubScripts",
+        FileName = "TouchSoccerConfig"
+    },
+    Discord = {
+        Enabled = false,
+    },
+    KeySystem = false,
+})
+
+local PlayerTab = Window:CreateTab("PLAYER")
+local BallTab = Window:CreateTab("Ball")
+local OthersTab = Window:CreateTab("Ohters")
+
+-- SPEED MENÜ GUI
+local SpeedMenuGui = Instance.new("ScreenGui")
+SpeedMenuGui.Name = "SpeedMenuGui"
+SpeedMenuGui.Enabled = false
+SpeedMenuGui.ResetOnSpawn = false
+SpeedMenuGui.Parent = game.CoreGui
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 250, 0, 100)
+Frame.Position = UDim2.new(0.5, -125, 0.5, -50)
+Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Frame.Active = true
+Frame.Draggable = true
+Frame.BorderSizePixel = 0
+Frame.Name = "DraggableFrame"
+Frame.Parent = SpeedMenuGui
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 25)
+Title.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+Title.Text = "Speed Menü"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.TextScaled = true
+Title.BorderSizePixel = 0
+Title.Name = "Title"
+Title.Parent = Frame
+
+local SpeedValueBox = Instance.new("TextBox")
+SpeedValueBox.Name = "SpeedValueBox"
+SpeedValueBox.PlaceholderText = "Hızı yaz (16-300)"
+SpeedValueBox.Size = UDim2.new(0.6, 0, 0, 30)
+SpeedValueBox.Position = UDim2.new(0.05, 0, 0.5, -15)
+SpeedValueBox.ClearTextOnFocus = false
+SpeedValueBox.Text = ""
+SpeedValueBox.Parent = Frame
+
+local ApplySpeedButton = Instance.new("TextButton")
+ApplySpeedButton.Name = "ApplySpeedButton"
+ApplySpeedButton.Text = "Uygula"
+ApplySpeedButton.Size = UDim2.new(0.3, 0, 0, 30)
+ApplySpeedButton.Position = UDim2.new(0.7, 0, 0.5, -15)
+ApplySpeedButton.BackgroundColor3 = Color3.fromRGB(70, 130, 180)
+ApplySpeedButton.TextColor3 = Color3.new(1,1,1)
+ApplySpeedButton.Parent = Frame
+
+ApplySpeedButton.MouseButton1Click:Connect(function()
+    local val = tonumber(SpeedValueBox.Text)
+    if val and val >= 16 and val <= 300 then
+        local humanoid = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid.WalkSpeed = val
+        end
+    else
+        SpeedValueBox.Text = ""
+        SpeedValueBox.PlaceholderText = "16 ile 300 arası sayı gir!"
+    end
+end)
+
+local CloseButton = Instance.new("TextButton")
+CloseButton.Name = "CloseButton"
+CloseButton.Text = "Kapat"
+CloseButton.Size = UDim2.new(0.9, 0, 0, 25)
+CloseButton.Position = UDim2.new(0.05, 0, 0.8, 0)
+CloseButton.BackgroundColor3 = Color3.fromRGB(180, 70, 70)
+CloseButton.TextColor3 = Color3.new(1,1,1)
+CloseButton.Parent = Frame
+
+CloseButton.MouseButton1Click:Connect(function()
+    SpeedMenuGui.Enabled = false
+end)
+
+-- PLAYER Tabı Butonları
+
+PlayerTab:CreateButton({
+    Name = "SPEED MENÜ",
+    Callback = function()
+        SpeedMenuGui.Enabled = not SpeedMenuGui.Enabled
+    end,
+})
+
+local infJumpEnabled = false
+PlayerTab:CreateToggle({
+    Name = "İNF JUMP",
+    CurrentValue = false,
+    Flag = "infJumpToggle",
+    Callback = function(value)
+        infJumpEnabled = value
+    end,
+})
+
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if infJumpEnabled then
+        local humanoid = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end)
+
+local driveSpam = false
+PlayerTab:CreateToggle({
+    Name = "Drive spam",
+    CurrentValue = false,
+    Flag = "driveSpamToggle",
+    Callback = function(value)
+        driveSpam = value
+        if driveSpam then
+            spawn(function()
+                while driveSpam do
+                    local args = {
+                        [1] = 4
+                    }
+                    game:GetService("ReplicatedStorage").PlayerDive:FireServer(unpack(args))
+                    wait(0.1)
+                end
+            end)
+        end
+    end,
+})
+
+-- BALL sekmesi: Random ball Kick ve All player ball kick
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local randomBallKickEnabled = false
+BallTab:CreateToggle({
+    Name = "Random ball Kick",
+    CurrentValue = false,
+    Flag = "randomBallKickToggle",
+    Callback = function(value)
+        randomBallKickEnabled = value
+        if randomBallKickEnabled then
+            spawn(function()
+                while randomBallKickEnabled do
+                    local randomPos = Vector3.new(
+                        math.random(-300, 300),
+                        math.random(3, 10),
+                        math.random(-300, 300)
+                    )
+                    local args = {
+                        [1] = "xxxomer12345678",
+                        [2] = 5698589552,
+                        [3] = "",
+                        [4] = Vector3.new(-218.33087158203125, 5.991781711578369, 128.20277404785156),
+                        [5] = randomPos,
+                        [6] = Vector3.new(0, -14.30113697052002, 0)
+                    }
+                    ReplicatedStorage.KickBall:FireServer(unpack(args))
+                    wait(0.1)
+                end
+            end)
+        end
+    end,
+})
+
+local allPlayerBallKickEnabled = false
+BallTab:CreateToggle({
+    Name = "All player ball kick",
+    CurrentValue = false,
+    Flag = "allPlayerBallKickToggle",
+    Callback = function(value)
+        allPlayerBallKickEnabled = value
+        if allPlayerBallKickEnabled then
+            spawn(function()
+                while allPlayerBallKickEnabled do
+                    local players = game.Players:GetPlayers()
+                    local localPos = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and game.Players.LocalPlayer.Character.HumanoidRootPart.Position or Vector3.new(0,0,0)
+                    for _, plr in ipairs(players) do
+                        if not allPlayerBallKickEnabled then break end
+                        local args = {
+                            [1] = plr.Name,
+                            [2] = 5698589552,
+                            [3] = "",
+                            [4] = Vector3.new(-214.54400634765625, 8.52481746673584, 94.53119659423828),
+                            [5] = localPos,
+                            [6] = Vector3.new(0, 10.119277954101562, 0)
+                        }
+                        ReplicatedStorage.KickBall:FireServer(unpack(args))
+                        wait(0.1)
+                    end
+                end
+            end)
+        end
+    end,
+})-- OTHERS sekmesi: Fling All, Spin, Drive 2, Anim Menu
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local OthersTab = OthersTab or Window:CreateTab("Ohters")
+
+-- Fling All
+OthersTab:CreateButton({
+    Name = "Fling All",
+    Callback = function()
+        local character = LocalPlayer.Character
+        if not character or not character:FindFirstChild("HumanoidRootPart") then return end
+
+        local hrp = character.HumanoidRootPart
+
+        -- Noclip
+        RunService.Stepped:Connect(function()
+            if character then
+                for _, part in ipairs(character:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = false
+                    end
+                end
+            end
+        end)
+
+        -- Fling logic
+        local done = {}
+        local spinning = true
+        local BV = Instance.new("BodyAngularVelocity")
+        BV.AngularVelocity = Vector3.new(0, 99, 0)
+        BV.MaxTorque = Vector3.new(0, math.huge, 0)
+        BV.P = 100000
+        BV.Name = "SpinForce"
+        BV.Parent = hrp
+
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                local target = player.Character.HumanoidRootPart
+                repeat
+                    hrp.CFrame = target.CFrame + Vector3.new(0, 0, 0.5)
+                    RunService.Heartbeat:Wait()
+                until (not target or not target:IsDescendantOf(game)) or table.find(done, player)
+                table.insert(done, player)
+            end
+        end
+
+        -- Stop spin
+        if hrp:FindFirstChild("SpinForce") then
+            hrp.SpinForce:Destroy()
+        end
+    end,
+})
+
+-- SPIN toggle
+local spinToggle = false
+OthersTab:CreateToggle({
+    Name = "Spin",
+    CurrentValue = false,
+    Flag = "spinToggle",
+    Callback = function(value)
+        spinToggle = value
+        local char = LocalPlayer.Character
+        if not char then return end
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+
+        if value then
+            local BV = Instance.new("BodyAngularVelocity")
+            BV.AngularVelocity = Vector3.new(0, 99, 0)
+            BV.MaxTorque = Vector3.new(0, math.huge, 0)
+            BV.Name = "SpinForce"
+            BV.Parent = hrp
+        else
+            if hrp:FindFirstChild("SpinForce") then
+                hrp.SpinForce:Destroy()
+            end
+        end
+    end,
+})
+
+-- DRIVE 2 toggle
+local drive2Toggle = false
+OthersTab:CreateToggle({
+    Name = "Drive 2",
+    CurrentValue = false,
+    Flag = "drive2Toggle",
+    Callback = function(value)
+        drive2Toggle = value
+        if value then
+            spawn(function()
+                while drive2Toggle do
+                    local args = { [1] = 1 }
+                    ReplicatedStorage.PlayerDive:FireServer(unpack(args))
+                    wait(0.1)
+                end
+            end)
+        end
+    end,
+})
+
+-- Anim Menu
+local AnimGui = Instance.new("ScreenGui", game.CoreGui)
+AnimGui.Name = "AnimMenu"
+AnimGui.Enabled = false
+AnimGui.ResetOnSpawn = false
+
+local Frame = Instance.new("Frame", AnimGui)
+Frame.Size = UDim2.new(0, 300, 0, 400)
+Frame.Position = UDim2.new(0.5, -150, 0.5, -200)
+Frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+Frame.Active = true
+Frame.Draggable = true
+
+local Title = Instance.new("TextLabel", Frame)
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Text = "Anim Menu"
+Title.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+Title.TextColor3 = Color3.new(1,1,1)
+Title.TextScaled = true
+
+local Scroll = Instance.new("ScrollingFrame", Frame)
+Scroll.Size = UDim2.new(1, -10, 1, -40)
+Scroll.Position = UDim2.new(0, 5, 0, 35)
+Scroll.CanvasSize = UDim2.new(0, 0, 5, 0)
+Scroll.ScrollBarThickness = 6
+Scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+
+local UIList = Instance.new("UIListLayout", Scroll)
+UIList.SortOrder = Enum.SortOrder.LayoutOrder
+UIList.Padding = UDim.new(0, 2)
+
+-- Animasyonları çek
+local function getAllAnimations()
+    local anims = {}
+    for _, asset in ipairs(game:GetDescendants()) do
+        if asset:IsA("Animation") and asset.CreatorId and asset.CreatorId == tostring(LocalPlayer.UserId) then
+            table.insert(anims, asset.AnimationId)
+        end
+    end
+    return anims
+end
+
+local function playAnimation(animId)
+    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildWhichIsA("Humanoid")
+    if humanoid then
+        local anim = Instance.new("Animation")
+        anim.AnimationId = animId
+        local track = humanoid:LoadAnimation(anim)
+        track:Play()
+    end
+end
+
+OthersTab:CreateButton({
+    Name = "Anim menu",
+    Callback = function()
+        AnimGui.Enabled = not AnimGui.Enabled
+        Scroll:ClearAllChildren()
+        UIList.Parent = Scroll
+        for _, animId in ipairs(getAllAnimations()) do
+            local btn = Instance.new("TextButton", Scroll)
+            btn.Size = UDim2.new(1, 0, 0, 30)
+            btn.Text = animId
+            btn.TextColor3 = Color3.new(1,1,1)
+            btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+            btn.MouseButton1Click:Connect(function()
+                playAnimation(animId)
+            end)
+        end
+    end,
+})
